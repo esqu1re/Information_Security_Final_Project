@@ -17,26 +17,16 @@
 * { box-sizing: border-box; }
 body { margin: 0; container-type: inline-size; }
 .wrap { width: min(94%, 1320px); margin: auto; }
-.limit-row, .bar, nav, .brand, .settings label, .controls, .meter, dl div, h2 {
+.limit-row, .settings label, .controls, .meter, dl div, h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
 }
-.bar { flex-wrap: wrap; min-height: 4rem; }
-header { border-bottom: 1px solid var(--border); background: #0e1625; }
-.brand, nav a { text-decoration: none; color: var(--text); }
-.brand { font-size: 1.4rem; font-weight: 700; letter-spacing: -.035em; }
-.brand svg { color: var(--accent); }
-nav { gap: 2rem; }
-nav a { padding: 1.25rem .25rem; color: var(--muted); font-weight: 550; }
-nav [aria-current], nav a:hover { color: white; box-shadow: inset 0 -3px var(--accent); }
-.local { color: var(--muted); font-size: .9rem; }
-.local::before, #status::before {
+#status::before {
   content: ""; display: inline-block; vertical-align: .08em; margin-right: .55em;
   width: .6em; height: .6em; border-radius: 50%; background: currentColor;
 }
-.local::before { color: var(--good); }
 main { padding: 1.75rem 0 3rem; }
 h1 { margin: 0; font-size: clamp(1.75rem, 2.5vw, 2.2rem); letter-spacing: -.025em; line-height: 1.2; }
 .intro { color: var(--muted); margin: .4rem 0 1.6rem; font-size: 1.05rem; }
@@ -177,7 +167,6 @@ td { font-family: var(--mono); }
 .time-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1.25rem; }
 #timeValue { color: var(--accent); font-size: 1.3rem; font-weight: 600; }
 #estimate p { margin: .45rem 0 0; font-size: .9rem; }
-#comparison, #analysis { scroll-margin-top: 1rem; }
 #analysis p, #comparison p { max-width: 80ch; color: var(--muted); }
 #comparison #stopped { color: var(--warn); }
 #sets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; border: 0; padding: 0; margin: 1.5rem 0; min-width: 0; }
@@ -190,9 +179,6 @@ td { font-family: var(--mono); }
 #alphabet { font: 600 1.3rem/2.75rem var(--mono); }
 #length { width: 100%; }
 @container (max-width: 48rem) {
-  .bar { padding-top: .8rem; gap: .25rem; }
-  nav { order: 3; width: 100%; gap: .25rem; }
-  nav a { padding: .8rem 0; font-size: .875rem; }
   .intro { font-size: .95rem; }
   .panel { padding: .9rem; }
   h2 { font-size: 1.1rem; gap: .5rem; }
@@ -218,7 +204,6 @@ td { font-family: var(--mono); }
   button, #protect::after, .frames span { transition: background-color .12s, transform .12s, color .1s; }
   .frames[data-state=running] span { animation: pulse .5s ease-in-out infinite alternate; }
   @keyframes pulse { to { border-color: var(--accent); transform: translateY(-2px); } }
-  html { scroll-behavior: smooth; }
 }
 
 #sample { width: 55%; font: 1rem var(--mono); }

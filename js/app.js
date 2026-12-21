@@ -192,16 +192,6 @@
       player.reset();
     });
   }
-  const links = document.querySelectorAll('nav a');
-  function markSection() {
-    const current = location.hash || '#simulator';
-    for (const link of links) {
-      if (link.hash === current) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
-  }
-  window.addEventListener('hashchange', markSection);
-  markSection();
   for (const action of ['pause', 'resume', 'stop', 'reset']) {
     byId(action).addEventListener('click', () => {
       if (action === 'reset') clearSample();
