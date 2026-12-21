@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="../css/style.css">
+  <title>PIN Lab · Verification</title>
+  <script defer src="../js/scenarios.js"></script>
+  <script defer src="../js/simulator.js"></script>
+  <script defer src="../js/statistics.js"></script>
+  <!--проверяем логику отдельно, поэтому основной интерфейс не запускаем-->
+  <script defer src="tests.js"></script>
+</head>
+<body>
+  <main class="wrap">
+    <h1>PIN Lab verification</h1>
+    <p id="summary">Running tests…</p>
+    <ol id="results"></ol>
+    <h2>Browser environment</h2>
+    <p id="offline"></p>
+    <p id="resources"></p>
+    <p>These indicators cover this test page only. Confirm offline operation and request activity
+      separately on both pages using the <a href="../README.md">testing instructions</a>.</p>
+    <a href="../index.html">Open simulator</a>
+  </main>
+</body>
+</html>
