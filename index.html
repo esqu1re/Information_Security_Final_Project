@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>Password Cracking Visualization · PIN Lab</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/scenarios.js"></script>
+  <script defer src="js/simulator.js"></script>
+  <script defer src="js/statistics.js"></script>
+  <!--подключаем интерфейс последним так ка ему нужны все три скрипта выше-->
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#simulator">
+        <svg aria-hidden="true" viewBox="0 0 32 36" width="30" height="34">
+          <path fill="currentColor" d="M16 1Q9 5 1 5v12q0 11 15 18 15-7 15-18V5Q23 5 16 1"/>
+          <path fill="#09111f" d="M14.5 17a4 4 0 1 1 3 0l1 7h-5Z"/>
+        </svg>PIN Lab
+      </a>
+      <nav aria-label="Sections">
+        <a href="#simulator" aria-current="location">Simulator</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#analysis">Security Analysis</a>
+      </nav>
+      <span class="local">Local only</span>
+    </div>
+  </header>
+  <main class="wrap" id="simulator">
+    <h1>Password Cracking Visualization</h1>
+    <p class="intro">Explore synthetic password simulations and see how an attempt limit changes the outcome.</p>
+    <section aria-label="Simulator">
+      <div class="dashboard">
+        <section class="panel settings">
+          <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h8m4 0h8M2 12h2m4 0h14M2 19h12m4 0h4M14 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Experiment settings</h2>
+          <label>Test scenario
+            <select id="scenario">
+              <option value="six">6 characters · K7mR2a</option>
+              <option value="eight">8 characters · N4vQ8xLp</option>
+              <option value="custom">Custom Password</option>
+            </select>
+          </label>
+          <div id="custom" hidden>
+            <label>Custom Password
+              <input id="sample" type="password" autocomplete="off" spellcheck="false"
+                aria-describedby="hint" required placeholder="Fictional example">
+            </label>
+            <p id="hint">Use a fictional example only. Enter 1–16 English letters, numbers or ASCII symbols without spaces. Playback uses the length and character sets only.</p>
+            <label>Simulation Result
+              <select id="outcome">
+                <option value="found">Match</option>
+                <option value="not_found">No Match</option>
+                <option value="blocked">Blocked</option>
+              </select>
+            </label>
+          </div>
+          <label>Attack method
+            <select id="method">
+              <option value="sequential">Brute-force</option>
+              <option value="dictionary">Dictionary</option>
+            </select>
+          </label>
+          <div class="speed">
+            <label for="speed">Visualization speed</label>
+            <input id="speed" type="range" min="1" max="20" value="5">
+            <output for="speed" id="rate">5 steps/s</output>
+          </div>
+          <label>Enable attempt limit <input id="protect" type="checkbox"></label>
+          <div class="limit-row"><label for="limit">Maximum failed attempts</label>
+            <span class="stepper">
+              <button id="decrease" type="button" aria-label="Decrease limit" disabled>−</button>
+              <input id="limit" type="number" min="1" max="100" value="3" required disabled>
+              <button id="increase" type="button" aria-label="Increase limit" disabled>+</button>
+            </span>
+          </div>
+          <div class="controls">
+            <button id="start" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>Start</button>
+            <button id="pause" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>Pause</button>
+            <button id="resume" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>Resume</button>
+            <button id="stop" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg>Stop</button>
+            <button id="reset" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg>Reset</button>
+          </div>
+        </section>
+        <section class="panel live">
+          <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1 12h5l3-9 5 18 3-12 2 3h4"/></svg>Live visualization <span id="status" role="status">Idle</span></h2>
+          <div class="display">
+            <span id="attemptLabel">Current attempt</span>
+            <div id="grid" class="frames" aria-hidden="true"></div>
+            <!-- скринридер получает весь вариант одной строкой-->
+            <span id="current" class="sr-only"></span>
+          </div>
+          <div class="meter">
+            <progress id="progress" max="100" value="0" aria-label="Demonstration progress"></progress>
+            <span id="fraction">0 / 100 (0%)</span>
+          </div>
+          <dl class="readings">
+            <div><dt>Total attempts</dt><dd id="total">0</dd></div>
+            <div><dt>Failed attempts</dt><dd id="failed">0</dd></div>
+            <div><dt>Elapsed time</dt><dd id="elapsed">00:00.0</dd></div>
+            <div><dt>Demo steps</dt><dd id="space">100</dd></div>
+          </dl>
+          <p id="result" aria-live="polite">Choose a scenario and press Start.</p>
+        </section>
+      </div>
+      <section class="panel log">
+        <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h7"/></svg>Attempt log</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label="Attempt history">
+          <table aria-label="Attempt log">
+            <thead><tr><th>#</th><th>Test value</th><th>Result</th><th>Elapsed time</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p id="empty">No attempts yet.</p>
+        </div>
+      </section>
+    </section>
+    <section id="comparison" class="panel">
+      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V11h3v10zM11 21V3h3v18zM18 21V8h3v13z"/></svg>Attack comparison</h2>
+      <p id="customNote" hidden>Custom outcomes are scripted. Only built-in examples appear in this comparison.</p>
+      <p id="stopped" hidden></p>
+      <p id="comparisonNote">Complete both methods with the same scenario and protection settings.</p>
+      <div class="scroll" id="comparisonTable" tabindex="0" role="region" aria-label="Comparison history" hidden>
+        <table aria-label="Latest completed runs">
+          <thead><tr><th>Method</th><th>Scenario</th><th>Limit</th><th>Demo steps</th><th>Attempts</th><th>Failed</th><th>Result</th><th>Elapsed</th></tr></thead>
+          <tbody id="runs"></tbody>
+        </table>
+      </div>
+    </section>
+    <!--у калькулятора  свои настройки, смена сценария их не должна затрагиватт-->
+    <section id="analysis" class="panel">
+      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg>Security Analysis</h2>
+      <section class="calculator">
+        <h3>Password search space calculator</h3>
+        <p>For a fixed length L and A choices per character, the number of possible strings is N = Aᴸ.
+          Repetition is allowed.</p>
+        <fieldset id="sets">
+          <legend>Character sets</legend>
+          <label><input id="lower" type="checkbox" value="26">Lowercase letters <small>a–z · 26</small></label>
+          <label><input id="upper" type="checkbox" value="26">Uppercase letters <small>A–Z · 26</small></label>
+          <label><input id="digits" type="checkbox" value="10" checked>Numbers <small>0–9 · 10</small></label>
+          <label><input id="symbols" type="checkbox" value="32">Special characters <small>! $ . … · 32</small></label>
+        </fieldset>
+        <div class="inputs">
+          <label>Password length <input type="number" min="1" max="128" required value="4" id="length"></label>
+          <span>Alphabet size <strong id="alphabet"></strong></span>
+        </div>
+        <output id="combinations" for="lower upper digits symbols length"></output>
+        <div id="estimate" hidden>
+          <div class="time-heading">
+            <strong>Estimated time</strong>
+            <output id="timeValue" for="lower upper digits symbols length"></output>
+          </div>
+          <p>Based on a hypothetical verification time of 1 ms per attempt. Actual performance
+            depends on the hashing algorithm, its configuration and hardware.</p>
+        </div>
+        <p>Selected sets are allowed, not required. Special characters include all 32 ASCII punctuation
+          marks and symbols, excluding space. This calculator is independent of playback.</p>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
